@@ -190,6 +190,37 @@ label.lb{font-size:13px;color:var(--im);display:block;margin-bottom:6px}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 16px}
 .opts button{font:500 12px var(--ui)}
 .q{font-weight:600;margin-top:6px}
+
+/* Marke: Logo mit Auge */
+.klogo{display:block;overflow:visible}
+.klogo .lt{fill:#fff}
+.klogo .eye{transform-box:view-box;transform-origin:657px -769px}
+.klogo .wk{opacity:0;fill:none;stroke:#fff;stroke-width:64;stroke-linecap:round}
+.klogo.blink .eye{animation:blink .22s ease-in-out}
+.klogo.wink .eye{animation:wink .55s ease-in-out}
+.klogo.wink .wk{animation:winkline .55s ease-in-out}
+@keyframes blink{50%{transform:scaleY(.08)}}
+@keyframes wink{15%,80%{opacity:0}0%,100%{opacity:1}}
+@keyframes winkline{0%,100%{opacity:0}15%,80%{opacity:1}}
+.top .klogo{height:22px;width:auto}
+#splash{position:absolute;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;transition:opacity .4s}
+#splash .klogo{width:58%;max-width:230px;height:auto}
+#splash .klogo .eye{transform:scaleY(.06);transition:transform .32s cubic-bezier(.3,1.4,.5,1)}
+#splash.open .klogo .eye{transform:scaleY(1)}
+#splash .km{font:500 18px var(--ui);color:var(--ac);opacity:0;transform:translateY(6px);transition:opacity .4s,transform .4s}
+#splash.say .km{opacity:1;transform:none}
+#splash.out{opacity:0;pointer-events:none}
+.ld{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:86px;pointer-events:none;transition:opacity .3s}
+.ld.off{opacity:0}
+.ld svg{width:100%;height:auto;overflow:visible}
+.ld .eye{transform-box:view-box;transform-origin:657px -769px;animation:blink 1.1s ease-in-out infinite}
+.endsl{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 32px calc(var(--safe-b) + 90px);background:var(--bg)}
+.endsl .klogo{width:150px;height:auto;margin-bottom:26px}
+.endsl h2{font:800 28px/1.1 var(--tx);letter-spacing:-.02em;margin:0 0 10px}
+.endsl p{color:var(--im);margin:0 0 24px;font-size:15px}
+.endsl .bt{display:flex;flex-direction:column;gap:10px;width:100%;max-width:280px}
+.scan-eye{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:90px}
+@media(prefers-reduced-motion:reduce){.klogo .eye,.ld .eye{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -240,8 +271,9 @@ label.lb{font-size:13px;color:var(--im);display:block;margin-bottom:6px}
     <button class="btn" id="ssend" style="width:100%">Abschicken</button>
   </div></div>
 
+  <div id="splash"><svg class="klogo" data-logo></svg><div class="km">kiek mal.</div></div>
   <div id="start">
-    <img class="logo" src="kiek-logo-weiss.svg" alt="kiek">
+    <svg class="klogo logo" data-logo style="width:150px;height:auto"></svg>
     <h1>Schau in echte Zimmer.</h1>
     <p class="sub">Kiek ist ein Prototyp. Alles hier sind echte Zimmer von Freunden, mit ausgedachten Namen.</p>
     <ul class="tips" id="tips"></ul>
@@ -278,6 +310,17 @@ home:'M4 11l8-7 8 7M6 9.5V20h12V9.5'
 };
 const ico=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+
+/* ===== Marke: Logo mit Zwinker-Auge ===== */
+const LOGO_D="M70 0V-700H196V-313H214L378 -496H542L313 -256L550 0H388L214 -197H196V0Z M594 0V-496H720V0Z M1046 14Q972 14 915.5 -17.5Q859 -49 827.5 -106.5Q796 -164 796 -242V-254Q796 -332 827.0 -389.5Q858 -447 914.0 -478.5Q970 -510 1044 -510Q1117 -510 1171.0 -477.5Q1225 -445 1255.0 -387.5Q1285 -330 1285 -254V-211H924Q926 -160 962.0 -128.0Q998 -96 1050 -96Q1103 -96 1128.0 -119.0Q1153 -142 1166 -170L1269 -116Q1255 -90 1228.5 -59.5Q1202 -29 1158.0 -7.5Q1114 14 1046 14ZM925 -305H1157Q1153 -348 1122.5 -374.0Q1092 -400 1043 -400Q992 -400 962.0 -374.0Q932 -348 925 -305Z M1357 0V-700H1483V-313H1501L1665 -496H1829L1600 -256L1837 0H1675L1501 -197H1483V0Z";
+const LOGO=(cls='')=>`<svg class="klogo ${cls}" viewBox="30 -982 1847 1036" role="img" aria-label="kiek"><path class="lt" d="${LOGO_D}"/><g class="eye"><circle cx="657" cy="-769" r="173" fill="#fff"/><circle cx="729" cy="-764" r="72" fill="#E2D3BA"/></g><path class="wk" d="M 507 -749 Q 657 -619 807 -749"/></svg>`;
+const EYE=()=>`<svg viewBox="474 -952 366 366" aria-hidden="true"><g class="eye"><circle cx="657" cy="-769" r="173" fill="#fff"/><circle cx="729" cy="-764" r="72" fill="#E2D3BA"/></g></svg>`;
+function fillLogos(){document.querySelectorAll('svg[data-logo]').forEach(el=>{const t=document.createElement('template');t.innerHTML=LOGO();const n=t.content.firstChild;n.setAttribute('class',el.getAttribute('class'));if(el.getAttribute('style'))n.setAttribute('style',el.getAttribute('style'));el.replaceWith(n)})}
+function anim(el,c){el.classList.remove(c);void el.getBoundingClientRect();el.classList.add(c);setTimeout(()=>el.classList.remove(c),700)}
+/* ab und zu blinzeln */
+(function blinkLoop(){setTimeout(()=>{if(!reducedMotion()){const vis=[...document.querySelectorAll('.klogo')].filter(l=>l.getBoundingClientRect().width>0&&l.offsetParent!==null);vis.forEach(l=>anim(l,Math.random()<.25?'wink':'blink'))}blinkLoop()},7000+Math.random()*4000)})();
+function reducedMotion(){return matchMedia('(prefers-reduced-motion: reduce)').matches}
 
 /* ===== Daten (Beispiel-Profile, echte Zimmer) ===== */
 const PEOPLE={
@@ -335,8 +378,9 @@ function slideHTML(r,i,list){
   const P=PEOPLE[r.p],hr=homeRooms(r.p),pos=hr.indexOf(r)+1,cs=comments(r);
   return `<article class="slide" data-id="${r.id}">
   <img class="p" src="img/${r.id}.jpg" alt="${esc(r.t)} von @${P.h}" draggable="false" ${i>1?'loading="lazy"':''}>
+  <div class="ld">${EYE()}</div>
   <div class="shade"></div>
-  <div class="top"><img src="kiek-logo-weiss.svg" alt="kiek"><span class="fy">Für dich</span></div>
+  <div class="top">${LOGO()}<span class="fy">Für dich</span></div>
   <div class="who"><button data-home="${r.p}" style="display:flex;align-items:center;gap:10px;text-align:left">${avatar(r.p)}<span><b>${esc(P.n)}</b><small>@${esc(P.h)}</small></span></button><button class="fol ${S.follow.has(r.p)?'on':''}" data-follow="${r.p}">${S.follow.has(r.p)?'Folgst du':'Folgen'}</button></div>
   ${r.blur?`<div class="blur">${ico('eye')}KI: ${esc(r.blur)}</div>`:''}
   <button class="gyro" data-gyro aria-label="Handy drehen zum Umschauen">${ico('gyro')}</button>
@@ -357,16 +401,20 @@ function slideHTML(r,i,list){
 </article>`;
 }
 function mountRail(rail,list,name){
-  rail.innerHTML=list.map((r,i)=>slideHTML(r,i,name)).join('');
+  rail.innerHTML=list.map((r,i)=>slideHTML(r,i,name)).join('')+(name==='main'?endHTML():'');
   const out=[];
   const ctl=railCtl(rail,out);
   rail.querySelectorAll('.slide').forEach(el=>{
+    if(el.classList.contains('endsl')){const s={el,r:null,ctl,drag:null,lastTap:0,end:true};bindDrag(s);out.push(s);return}
     const r=byId[el.dataset.id];
     const s={el,r,ctl,img:el.querySelector('img.p'),bar:el.querySelector('.track i'),off:0,min:0,dir:-1,idle:0,vel:0,drag:null,lookT:0,start:0,dragged:false,lastTap:0};
-    layout(s);s.img.addEventListener('load',()=>layout(s));
+    const ld=el.querySelector('.ld'),done=()=>{layout(s);ld&&ld.classList.add('off')};
+    layout(s);if(s.img.complete&&s.img.naturalWidth)done();else s.img.addEventListener('load',done);
     bindDrag(s);out.push(s);
   });
-  const io=new IntersectionObserver(es=>es.forEach(e=>{const s=out.find(x=>x.el===e.target);if(e.isIntersecting&&e.intersectionRatio>.6)activate(s)}),{root:rail,threshold:[.6]});
+  const io=new IntersectionObserver(es=>es.forEach(e=>{const s=out.find(x=>x.el===e.target);if(!(e.isIntersecting&&e.intersectionRatio>.6))return;
+    if(s.end){if(active)finishView(active);active=null;track('feed_ende');const l=s.el.querySelector('.klogo');setTimeout(()=>anim(l,'wink'),350);return}
+    activate(s)}),{root:rail,threshold:[.6]});
   out.forEach(s=>io.observe(s.el));
   return {slides:out,io,ctl};
 }
@@ -387,7 +435,9 @@ function railCtl(rail,slides){
   window.addEventListener('resize',()=>c.set(c.i));
   return c;
 }
+function endHTML(){return `<article class="slide endsl">${LOGO()}<h2>Das war's fürs Erste.</h2><p>Kiek später nochmal rein, es kommen laufend neue Zimmer dazu.</p><div class="bt"><button class="btn" data-tab-go="explore">Entdecken</button><button class="btn ghost" data-restart>Nochmal von vorn</button></div></article>`}
 function layout(s){
+  if(!s.r)return;
   const H=s.el.clientHeight,W=s.el.clientWidth;if(!H)return;
   const iw=Math.round(H*s.r.r);s.img.style.width=iw+'px';s.min=Math.min(0,W-iw);
   if(!s.placed){s.off=s.min*(s.r.st??0.25);s.placed=true}
@@ -396,7 +446,7 @@ function layout(s){
 }
 function paint(s){s.img.style.transform=`translate3d(${s.off}px,0,0)`;if(s.min<0){const f=s.el.clientWidth/(s.el.clientWidth-s.min);s.bar.style.left=((s.off/s.min)*(1-f)*100)+'%'}}
 function activate(s){
-  if(active===s)return;
+  if(!s||!s.r||active===s)return;
   if(active)finishView(active);
   active=s;s.start=performance.now();s.dragged=false;s.idle=performance.now()-2000;
   S.seen.add(s.r.id);persist();
@@ -413,7 +463,7 @@ function bindDrag(s){
     const d=s.drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y,ax=Math.abs(dx),ay=Math.abs(dy);
     if(!d.mode&&Math.hypot(dx,dy)>12){
       /* Seitlich gewinnt, solange der Wisch nicht klar senkrecht ist (steiler als ca. 55 Grad) */
-      d.mode=ay>ax*1.45?'v':'h';try{el.setPointerCapture(e.pointerId)}catch(_){}
+      d.mode=(s.end||ay>ax*1.45)?'v':'h';try{el.setPointerCapture(e.pointerId)}catch(_){}
       if(d.mode==='h'){d.x=e.clientX;d.o=s.off}else{d.y=e.clientY}
     }
     const now=performance.now();
@@ -434,7 +484,7 @@ function bindDrag(s){
       let i=s.ctl.i;if(dy<-h*.18||(fast&&d.vy<0&&dy<-30))i++;else if(dy>h*.18||(fast&&d.vy>0&&dy>30))i--;
       s.ctl.go(i);return}
     /* Tippen: Doppeltipp = Like */
-    if(e&&e.type==='pointerup'){const now=performance.now();if(now-s.lastTap<320){toggleLike(s.r.id,el.querySelector('[data-like]'),true);s.lastTap=0}else s.lastTap=now}
+    if(e&&e.type==='pointerup'&&!s.end){const now=performance.now();if(now-s.lastTap<320){toggleLike(s.r.id,el.querySelector('[data-like]'),true);s.lastTap=0}else s.lastTap=now}
   };
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>{const d=s.drag;if(d&&d.mode==='v'){s.drag=null;s.ctl.go(s.ctl.i)}else s.drag=null});
 }
@@ -562,7 +612,7 @@ function renderExplore(){
 /* Merkliste */
 function renderSaved(){
   const list=ROOMS.filter(r=>S.saved.has(r.id));
-  $('#svgrid').innerHTML=list.length?`<div class="grid">${list.map(r=>tile(r,'saved')).join('')}</div>`:`<div class="empty">${ico('mark')}<b>Noch nichts gemerkt</b><p>Tipp im Feed auf das Lesezeichen. Hier sammelst du Ideen fürs eigene Zimmer.</p><button class="btn ghost" data-tab-go="feed">Zum Feed</button></div>`;
+  $('#svgrid').innerHTML=list.length?`<div class="grid">${list.map(r=>tile(r,'saved')).join('')}</div>`:`<div class="empty">${ico('mark')}<b>Noch nichts gemerkt</b><p>Kiek mal durch den Feed und tipp aufs Lesezeichen. Hier sammelst du Ideen fürs eigene Zimmer.</p><button class="btn ghost" data-tab-go="explore">Kiek bei Entdecken rein</button></div>`;
 }
 /* Eigenes Profil */
 let meTab='mine';
@@ -572,7 +622,7 @@ function renderMe(){
   <div class="stats"><div><b>0</b><span>Zimmer</span></div><div><b>${S.saved.size}</b><span>Gemerkt</span></div><div><b>0</b><span>Follower</span></div><div><b>${S.follow.size}</b><span>Folgt</span></div></div>
   <div class="ptabs"><button data-me="mine" class="${meTab==='mine'?'on':''}">Meine Zimmer</button><button data-me="liked" class="${meTab==='liked'?'on':''}">Gelikt</button></div>
   ${meTab==='mine'?`<div class="empty">${ico('home')}<b>Dein Zuhause ist noch leer</b><p>Zeig dein erstes Zimmer. Private Sachen blurrt die KI vorher automatisch.</p><button class="btn" data-add-first>Erstes Zimmer hinzufügen</button></div>`
-  :(liked.length?`<div class="grid">${liked.map(r=>tile(r,'liked')).join('')}</div>`:`<div class="empty">${ico('heart')}<b>Noch nichts gelikt</b><p>Doppeltipp auf ein Zimmer oder tipp aufs Herz.</p></div>`)}
+  :(liked.length?`<div class="grid">${liked.map(r=>tile(r,'liked')).join('')}</div>`:`<div class="empty">${ico('heart')}<b>Noch nichts gelikt</b><p>Kiek mal durch den Feed. Doppeltipp auf ein Zimmer oder tipp aufs Herz.</p></div>`)}
   <p class="note">Nur du siehst, was du gelikt hast. Tester-ID ${esc(S.tid)}</p>`;
 }
 /* Upload-Demo */
@@ -583,7 +633,7 @@ function renderUpload(){
     <div class="step"><h3>1. Panorama aufnehmen</h3><p>Stell dich mit dem Rücken an eine Wand, nah an eine Ecke. Dann im Panorama-Modus langsam einmal durchs Zimmer drehen.</p><button class="btn" data-up="scan" style="width:100%">Beispiel-Zimmer nehmen</button></div>
     <div class="step"><h3>2. KI-Check</h3><p>Fotos, Fensterblicke, Bildschirme und Papiere werden erkannt und verschwommen. Du entscheidest bei jedem Fund.</p></div>
     <div class="step"><h3>3. Posten</h3><p>Zimmertyp wählen, fertig. Standortdaten im Foto werden immer entfernt.</p></div>`;track('upload_demo_start')}
-  if(up.step===2){u.innerHTML=`<h1>KI-Check läuft</h1><p class="sub">Wir suchen nach privaten Sachen…</p><div class="prev"><div class="in"><img src="img/demo-kueche-original.jpg" alt="Beispiel-Küche"><span class="scan"></span></div></div>`;setTimeout(()=>{if(up.step===2){up.step=3;renderUpload()}},2200)}
+  if(up.step===2){u.innerHTML=`<h1>KI-Check läuft</h1><p class="sub">Wir suchen nach privaten Sachen…</p><div class="prev"><div class="in"><img src="img/demo-kueche-original.jpg" alt="Beispiel-Küche"><span class="scan"></span></div><div class="scan-eye ld">${EYE()}</div></div>`;setTimeout(()=>{if(up.step===2){up.step=3;renderUpload()}},2200)}
   if(up.step===3){u.innerHTML=`<h1>1 Fund</h1><p class="sub">Wisch über das Bild, um alles zu sehen.</p>
     <div class="prev"><div class="in"><img src="img/demo-kueche-original.jpg" alt="Beispiel-Küche"><span class="fnd ${up.fx.win?'':'off'}" style="left:0;top:0;width:28.3%;height:65%"></span></div></div>
     <div class="row"><div><b>Blick aus dem Fenster</b><small>Zeigt die Straße. Darüber könnte man deinen Wohnort finden.</small></div><button class="sw ${up.fx.win?'on':''}" data-fx="win" role="switch" aria-checked="${up.fx.win}" aria-label="Fensterblick verschwimmen"></button></div>
@@ -616,7 +666,7 @@ document.getElementById('app').addEventListener('click',e=>{
   if(b.hasAttribute('data-like')){toggleLike(id,b);return}
   if(b.hasAttribute('data-save')){toggleSave(id);return}
   if(b.hasAttribute('data-comments')){openComments(id);return}
-  if(b.hasAttribute('data-share')||b.hasAttribute('data-share-home')){track('teilen',{zimmer:id||curHome});toast('Teilen kommt in der echten App');return}
+  if(b.hasAttribute('data-share')||b.hasAttribute('data-share-home')){track('teilen',{zimmer:id||curHome});const pp=PEOPLE[id?byId[id].p:curHome];toast(`„Kiek mal, wie ${pp.n.split(/[s ]/)[0]} wohnt“ – Teilen kommt bald`);return}
   if(b.hasAttribute('data-gyro')){toggleGyro();return}
   if(b.dataset.follow){toggleFollow(b.dataset.follow);return}
   if(b.dataset.home){if(stack.includes('viewer'))goBack();if(curHome===b.dataset.home&&stack.includes('home'))return;openHome(b.dataset.home);return}
@@ -626,6 +676,7 @@ document.getElementById('app').addEventListener('click',e=>{
     openViewer(list,b.dataset.open);return}
   if(b.dataset.cat){cat=b.dataset.cat;renderExplore();track('kategorie',{kategorie:cat});return}
   if(b.dataset.me){meTab=b.dataset.me;renderMe();return}
+  if(b.hasAttribute('data-restart')){mainCtl.go(0,500);track('feed_neustart');return}
   if(b.hasAttribute('data-add-first')){track('erstes_zimmer_klick');setTab('upload');return}
   if(b.dataset.up==='scan'){up={step:2,fx:{win:true},type:''};renderUpload();return}
   if(b.dataset.fx){up.fx[b.dataset.fx]=!up.fx[b.dataset.fx];track('blur_umgeschaltet',{an:up.fx[b.dataset.fx]});renderUpload();return}
@@ -651,6 +702,12 @@ document.querySelector('.send').innerHTML=ico('send');
 $('#tips').innerHTML=[['swipe','Hoch wischen','Nächstes Zimmer'],['drag','Ziehen oder Handy drehen','Umschauen im Raum'],['mark','Herz und Lesezeichen','Liken und Ideen merken']].map(t=>`<li><span class="ic">${ico(t[0])}</span><span><b>${t[1]}</b><span>${t[2]}</span></span></li>`).join('');
 
 /* Start */
+fillLogos();
+{const sp=$('#splash'),lg=sp.querySelector('.klogo'),rm=reducedMotion();
+ setTimeout(()=>sp.classList.add('open'),rm?0:150);
+ setTimeout(()=>anim(lg,'wink'),rm?0:700);
+ setTimeout(()=>sp.classList.add('say'),rm?0:900);
+ setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),450)},rm?400:1900);}
 const mainRail=mountRail($('#rail'),ROOMS,'main'),mainSlides=mainRail.slides,mainCtl=mainRail.ctl;
 window.addEventListener('resize',()=>{mainSlides.forEach(layout);if(vr)vr.slides.forEach(layout)});
 if(!store.get('started',false)){$('#start').classList.add('on')}else{track('session_start',{wieder:true});setTimeout(hideHint,6000)}
