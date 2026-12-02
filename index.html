@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0B0B0D">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kiek">
+<link rel="apple-touch-icon" href="kiek-app-icon.png">
+<title>Kiek Prototyp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;800&family=Unbounded:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: echte App, ruhig, das Zimmer ist der Star
+   IDEA: TikTok-Feed, nur mit Räumen statt Videos
+   PICTURE: Panorama im Vollbild, alles andere liegt leise darüber
+   COLOUR and TYPE: Kiek dark, Sand als Akzent, Onest + Unbounded
+   LAYOUT: Handy-Format, schwebende Tab-Pille, auf dem Desktop im Rahmen */
+:root{color-scheme:dark;--bg:#0B0B0D;--sf:#17171B;--rs:#141417;--mu:#26262C;--ln:#2A2A31;--ink:#fff;--im:#A0A0AA;--ac:#E2D3BA;--oa:#2B2118;
+--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);--ui:'Unbounded',system-ui,sans-serif;--tx:'Onest',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050506;color:var(--ink);font:16px/1.45 var(--tx);overflow:hidden;overscroll-behavior:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+svg.i{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{position:relative;height:100%;width:100%;max-width:440px;margin:0 auto;background:var(--bg);overflow:hidden}
+@media(min-width:600px){body{display:grid;place-items:center}#app{height:min(900px,96vh);border-radius:38px;border:1px solid var(--ln)}}
+.screen{position:absolute;inset:0;display:none;overflow-y:auto;overflow-x:hidden;padding:calc(var(--safe-t) + 18px) 18px calc(var(--safe-b) + 110px)}
+.screen.on{display:block}
+#feed{padding:0;overflow:hidden}
+h1{font:800 30px/1.05 var(--tx);letter-spacing:-.02em;margin:6px 0 4px}
+.sub{color:var(--im);font-size:15px;margin:0 0 18px}
+.btn{font:500 14px var(--ui);background:var(--ac);color:var(--oa);border-radius:999px;padding:13px 22px;min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ghost{background:var(--mu);color:var(--ink)}
+.btn.sm{font-size:12px;padding:8px 14px;min-height:34px}
+.av{border-radius:50%;display:grid;place-items:center;font:600 13px var(--ui);flex:none}
+/* feed */
+.rail{position:absolute;inset:0;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.slide{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;touch-action:pan-y;background:#000;user-select:none;-webkit-user-select:none}
+.slide img.p{position:absolute;top:0;left:0;height:100%;max-width:none;will-change:transform;pointer-events:none}
+.shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,0) 22%,rgba(0,0,0,0) 52%,rgba(0,0,0,.78))}
+.top{position:absolute;left:14px;right:14px;top:calc(var(--safe-t) + 12px);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.top img{height:22px;pointer-events:none}
+.top .fy{font:500 13px var(--ui);border-bottom:2px solid var(--ac);padding-bottom:3px}
+.who{position:absolute;left:14px;top:calc(var(--safe-t) + 52px);display:flex;align-items:center;gap:10px;max-width:78%}
+.who .av{width:40px;height:40px;border:2px solid rgba(255,255,255,.85)}
+.who b{display:block;font:600 15px var(--tx)}
+.who small{color:rgba(255,255,255,.75);font-size:13px}
+.fol{font:500 11px var(--ui);background:rgba(255,255,255,.16);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;padding:7px 12px}
+.fol.on{background:var(--ac);color:var(--oa)}
+.blur{position:absolute;left:14px;top:calc(var(--safe-t) + 102px);display:inline-flex;align-items:center;gap:6px;font-size:12px;background:rgba(20,20,23,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;padding:5px 10px 5px 8px;color:rgba(255,255,255,.88)}
+.blur svg{width:14px;height:14px}
+.acts{position:absolute;right:10px;bottom:calc(var(--safe-b) + 200px);display:flex;flex-direction:column;align-items:center;gap:14px}
+.acts button{display:flex;flex-direction:column;align-items:center;gap:2px;font:600 12px var(--tx);text-shadow:0 1px 3px rgba(0,0,0,.6);min-width:48px}
+.acts svg.i{width:31px;height:31px;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.acts .on svg{fill:var(--ac);stroke:var(--ac)}
+.pop{animation:pop .35s ease}
+@keyframes pop{40%{transform:scale(1.3)}}
+.bot{position:absolute;left:14px;right:76px;bottom:calc(var(--safe-b) + 92px);transition:opacity .3s}
+.slide.look .bot,.slide.look .acts,.slide.look .blur{opacity:.12}
+.acts,.blur{transition:opacity .3s}
+.room{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.room .t{font:800 20px/1.1 var(--tx);letter-spacing:-.01em;width:100%}
+.chip{font:500 11px var(--ui);background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:999px;padding:7px 11px}
+.chip.ac{background:var(--ac);color:var(--oa)}
+.cap{font-size:14px;color:rgba(255,255,255,.9);margin:0 0 10px}
+.cm{display:flex;gap:8px;align-items:flex-start;margin-top:6px;font-size:13px}
+.cm .av{width:24px;height:24px;font-size:9px}
+.cm b{font-weight:600}
+.cm span{color:rgba(255,255,255,.82)}
+.cin{margin-top:10px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-radius:999px;padding:10px 14px;color:rgba(255,255,255,.7);font-size:14px;width:100%;text-align:left}
+.track{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 80px);width:64px;height:3px;border-radius:3px;background:rgba(255,255,255,.22);overflow:hidden;pointer-events:none}
+.track i{position:absolute;top:0;bottom:0;background:var(--ac);border-radius:3px}
+.hint{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:10px;font:500 12px var(--ui);background:rgba(11,11,13,.62);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding:12px 16px;border-radius:999px;pointer-events:none;transition:opacity .4s;white-space:nowrap}
+.hint.off{opacity:0}
+@media(prefers-reduced-motion:no-preference){.hint svg{animation:sway 1.6s ease-in-out infinite}}
+@keyframes sway{50%{transform:translateX(6px)}}
+.gyro{position:absolute;right:12px;top:calc(var(--safe-t) + 56px);width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.gyro svg.i{width:20px;height:20px}
+.gyro.on{background:var(--ac);color:var(--oa)}
+/* tab pill */
+#tabs{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--safe-b) + 14px);display:flex;gap:4px;padding:6px;border-radius:999px;background:rgba(23,23,27,.78);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.08);z-index:20}
+#tabs button{width:52px;height:46px;border-radius:999px;display:grid;place-items:center;color:var(--im)}
+#tabs button.on{color:var(--ink);background:var(--mu)}
+#tabs button.add{background:var(--ac);color:var(--oa)}
+#tabs svg.i{width:24px;height:24px}
+/* grids */
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -18px 16px;padding:0 18px}
+.cats::-webkit-scrollbar{display:none}
+.cats button{flex:none;font:500 12px var(--ui);padding:10px 14px;border-radius:999px;background:var(--sf);color:var(--im);border:1px solid var(--ln)}
+.cats button.on{background:var(--ac);color:var(--oa);border-color:var(--ac)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:var(--sf);text-align:left}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.tile .g{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.7))}
+.tile .l{position:absolute;left:10px;right:10px;bottom:9px;font-size:13px;line-height:1.25}
+.tile .l b{display:block;font-weight:600;font-size:14px}
+.tile .l small{color:rgba(255,255,255,.75)}
+.tile .bm{position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(11,11,13,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.tile .bm svg.i{width:18px;height:18px}
+.tile .bm.on svg{fill:var(--ac);stroke:var(--ac)}
+.empty{text-align:center;color:var(--im);padding:40px 14px;border:1px dashed var(--ln);border-radius:20px}
+.empty svg.i{width:34px;height:34px;color:var(--ac);margin-bottom:8px}
+.empty b{display:block;color:var(--ink);font:800 19px var(--tx);margin-bottom:6px}
+.empty p{margin:0 0 16px;font-size:14px}
+/* profile */
+.ph{text-align:center;padding-top:8px}
+.ph .av{width:92px;height:92px;font-size:28px;margin:0 auto 12px}
+.ph h2{font:800 22px var(--tx);margin:0}
+.ph .hd{color:var(--im);font-size:14px;margin:2px 0 6px}
+.ph .ds{font-size:14px;color:rgba(255,255,255,.85);margin:0 0 14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:20px 0 18px;text-align:center}
+.stats b{display:block;font:600 17px var(--tx)}
+.stats span{font-size:12px;color:var(--im)}
+.ptabs{display:flex;border-bottom:1px solid var(--ln);margin-bottom:14px}
+.ptabs button{flex:1;padding:12px 0;font:500 12px var(--ui);color:var(--im);border-bottom:2px solid transparent;margin-bottom:-1px}
+.ptabs button.on{color:var(--ink);border-color:var(--ac)}
+.bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.round{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--sf)}
+.note{font-size:12px;color:var(--im);text-align:center;margin-top:22px}
+/* overlays */
+.ov{position:absolute;inset:0;background:var(--bg);z-index:30;display:none}
+.ov.on{display:block}
+.ov .screen{display:block}
+.back{position:absolute;left:12px;top:calc(var(--safe-t) + 12px);z-index:5;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(20,20,23,.6);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.viewer .top{left:64px}
+.viewer .who{top:calc(var(--safe-t) + 62px)}
+.viewer .blur{top:calc(var(--safe-t) + 112px)}
+.viewer .bot{bottom:calc(var(--safe-b) + 28px)}
+.viewer .acts{bottom:calc(var(--safe-b) + 130px)}
+.viewer .track{bottom:calc(var(--safe-b) + 14px)}
+.sheet{position:absolute;inset:0;z-index:40;display:none;background:rgba(0,0,0,.5)}
+.sheet.on{display:block}
+.sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:78%;display:flex;flex-direction:column;background:var(--rs);border-radius:24px 24px 0 0;padding:10px 18px calc(var(--safe-b) + 16px);animation:up .25s ease}
+@keyframes up{from{transform:translateY(40%);opacity:.4}}
+.grab{width:40px;height:4px;border-radius:4px;background:var(--mu);margin:0 auto 12px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.sh b{font:600 16px var(--tx)}
+.list{overflow-y:auto;flex:1;padding-bottom:8px}
+.lc{display:flex;gap:10px;padding:10px 0}
+.lc .av{width:34px;height:34px;font-size:11px}
+.lc b{font-size:13px;font-weight:600}
+.lc small{color:var(--im);font-size:12px;margin-left:6px}
+.lc p{margin:2px 0 0;font-size:15px}
+.inrow{display:flex;gap:8px;align-items:center;margin-top:6px}
+.inrow input,.field{flex:1;font:16px var(--tx);color:var(--ink);background:var(--mu);border:1px solid var(--ln);border-radius:999px;padding:12px 16px;width:100%}
+.send{width:46px;height:46px;border-radius:50%;background:var(--ac);color:var(--oa);display:grid;place-items:center;flex:none}
+.send svg.i{width:20px;height:20px}
+.toast{position:absolute;left:50%;top:calc(var(--safe-t) + 16px);transform:translateX(-50%);z-index:60;background:var(--ac);color:var(--oa);font:500 12px var(--ui);padding:11px 16px;border-radius:999px;max-width:88%;text-align:center;display:none}
+.toast.on{display:block;animation:up .25s ease}
+/* start */
+#start{position:absolute;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;padding:calc(var(--safe-t) + 40px) 26px calc(var(--safe-b) + 26px);overflow-y:auto}
+#start.on{display:flex}
+#start .logo{height:54px;align-self:flex-start;margin-bottom:22px}
+#start h1{font-size:34px}
+.tips{list-style:none;padding:0;margin:22px 0;display:grid;gap:14px}
+.tips li{display:flex;gap:14px;align-items:center;background:var(--sf);border-radius:18px;padding:14px}
+.tips .ic{width:44px;height:44px;border-radius:14px;background:var(--mu);display:grid;place-items:center;color:var(--ac);flex:none}
+.tips b{display:block;font-weight:600}
+.tips span{color:var(--im);font-size:14px}
+.priv{font-size:13px;color:var(--im);margin:12px 0 16px}
+#start .field{flex:none}
+label.lb{font-size:13px;color:var(--im);display:block;margin-bottom:6px}
+/* upload demo */
+.step{background:var(--sf);border-radius:20px;padding:18px;margin-bottom:14px}
+.step h3{font:800 18px var(--tx);margin:0 0 6px}
+.step p{margin:0 0 14px;color:var(--im);font-size:14px}
+.prev{position:relative;height:210px;border-radius:16px;overflow-x:auto;overflow-y:hidden;background:#000;margin-bottom:14px;scrollbar-width:none}
+.prev::-webkit-scrollbar{display:none}
+.prev .in{position:relative;height:100%;display:inline-block;vertical-align:top}
+.prev img{height:100%;display:block;max-width:none}
+.fnd{position:absolute;border:2px solid var(--ac);border-radius:10px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);transition:backdrop-filter .3s}
+.fnd.off{backdrop-filter:none;-webkit-backdrop-filter:none;border-style:dashed;border-color:rgba(255,255,255,.6)}
+.scan{position:absolute;top:0;bottom:0;width:60px;background:linear-gradient(90deg,rgba(226,211,186,0),rgba(226,211,186,.35),rgba(226,211,186,0));animation:scan 1.6s linear infinite}
+@keyframes scan{from{left:-60px}to{left:100%}}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--ln)}
+.row b{font-weight:600;display:block}
+.row small{color:var(--im)}
+.sw{width:50px;height:30px;border-radius:999px;background:var(--mu);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:var(--ac)}.sw.on::after{transform:translateX(20px);background:var(--oa)}
+.types{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:8px 0 16px}
+.scale button,.opts button{background:var(--mu);border-radius:14px;padding:12px 0;font:600 15px var(--tx)}
+.scale button.on,.opts button.on{background:var(--ac);color:var(--oa)}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 16px}
+.opts button{font:500 12px var(--ui)}
+.q{font-weight:600;margin-top:6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <section class="screen on" id="feed"><div class="rail" id="rail"></div></section>
+  <section class="screen" id="explore">
+    <h1>Entdecken</h1><p class="sub">Schau, wie andere wohnen.</p>
+    <div class="cats" id="cats"></div>
+    <div class="grid" id="exgrid"></div>
+  </section>
+  <section class="screen" id="upload"></section>
+  <section class="screen" id="saved">
+    <h1>Merkliste</h1><p class="sub">Nur du siehst, was du dir merkst.</p>
+    <div id="svgrid"></div>
+  </section>
+  <section class="screen" id="me"></section>
+
+  <div class="ov" id="home"><button class="back" data-back aria-label="Zurück"></button><section class="screen" id="homein"></section></div>
+  <div class="ov viewer" id="viewer"><button class="back" data-back aria-label="Zurück"></button><div class="rail" id="vrail"></div></div>
+
+  <nav id="tabs" aria-label="Navigation">
+    <button data-tab="feed" class="on" aria-label="Feed"></button>
+    <button data-tab="explore" aria-label="Entdecken"></button>
+    <button data-tab="upload" class="add" aria-label="Zimmer hinzufügen"></button>
+    <button data-tab="saved" aria-label="Merkliste"></button>
+    <button data-tab="me" aria-label="Profil"></button>
+  </nav>
+
+  <div class="sheet" id="csheet"><div class="pn">
+    <div class="grab"></div>
+    <div class="sh"><b id="ctitle">Kommentare</b><button data-close aria-label="Schließen"></button></div>
+    <div class="list" id="clist"></div>
+    <form class="inrow" id="cform"><input id="cinput" placeholder="Schreib was Nettes…" autocomplete="off" maxlength="200"><button class="send" aria-label="Senden"></button></form>
+  </div></div>
+
+  <div class="sheet" id="survey"><div class="pn">
+    <div class="grab"></div>
+    <div class="sh"><b>Kurz deine Meinung?</b><button data-close aria-label="Schließen"></button></div>
+    <div class="list">
+      <p class="q">Wie gefällt dir Kiek bis jetzt?</p>
+      <div class="scale" id="s1"></div>
+      <p class="q">Würdest du dein eigenes Zimmer hochladen?</p>
+      <div class="opts" id="s2"><button>Ja</button><button>Vielleicht</button><button>Nein</button></div>
+      <p class="q">Was fehlt dir oder nervt?</p>
+      <input class="field" id="s3" maxlength="300" placeholder="Optional">
+      <p class="err" id="serr" style="color:#F09595;font-size:13px;min-height:18px;margin:8px 0 0"></p>
+    </div>
+    <button class="btn" id="ssend" style="width:100%">Abschicken</button>
+  </div></div>
+
+  <div id="start">
+    <img class="logo" src="kiek-logo-weiss.svg" alt="kiek">
+    <h1>Schau in echte Zimmer.</h1>
+    <p class="sub">Kiek ist ein Prototyp. Alles hier sind echte Zimmer von Freunden, mit ausgedachten Namen.</p>
+    <ul class="tips" id="tips"></ul>
+    <label class="lb" for="nick">Spitzname (optional)</label>
+    <input class="field" id="nick" maxlength="24" placeholder="z. B. Sam" autocomplete="off">
+    <p class="priv">Wir messen anonym, wie du Kiek nutzt (z. B. wie lange du ein Zimmer anschaust), um die App besser zu machen. Keine echten Namen, keine Kontakte.</p>
+    <button class="btn" id="go" style="width:100%">Los geht's</button>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+{
+/* ===== Einstellungen ===== */
+const CONFIG={endpoint:'' /* URL vom Google-Skript, kommt später */,surveyAfter:7};
+
+const IC={
+heart:'M12 20.5s-7.5-4.6-7.5-10.4A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.7c0 5.8-7.5 10.4-7.5 10.4z',
+comment:'M5 5h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H10l-5 4V6a1 1 0 0 1 1-1z',
+mark:'M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z',
+share:'M5 13v6h14v-6M12 4v11M8 8l4-4 4 4',
+feed:'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+explore:'M11 4a7 7 0 1 1 0 14a7 7 0 0 1 0-14zM20 20l-4-4',
+plus:'M12 5v14M5 12h14',
+user:'M12 4a4 4 0 1 1 0 8a4 4 0 0 1 0-8zM4.5 20c1-3.6 3.9-5.6 7.5-5.6s6.5 2 7.5 5.6',
+back:'M15 5l-7 7 7 7',
+x:'M6 6l12 12M18 6L6 18',
+send:'M4 12l16-8-6 16-3-6z',
+gyro:'M9.5 3h5a1.5 1.5 0 0 1 1.5 1.5v15a1.5 1.5 0 0 1-1.5 1.5h-5A1.5 1.5 0 0 1 8 19.5v-15A1.5 1.5 0 0 1 9.5 3zM4 9c-1.3 2-1.3 4 0 6M20 9c1.3 2 1.3 4 0 6',
+swipe:'M12 19V5M7 10l5-5 5 5',
+drag:'M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3',
+spark:'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z',
+eye:'M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 6c5 0 8.5 4.2 9.5 6-.4.8-1.3 2-2.5 3.2M6.6 6.6C4.6 7.9 3.2 9.8 2.5 12c1 1.8 4.5 6 9.5 6 1.6 0 3-.4 4.3-1.1',
+home:'M4 11l8-7 8 7M6 9.5V20h12V9.5'
+};
+const ico=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]}"/></svg>`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ===== Daten (Beispiel-Profile, echte Zimmer) ===== */
+const PEOPLE={
+H01:{h:'lena.wohnt',n:'Lenas Altbau',ds:'Altbau, viel Licht und ein Rennrad im Zimmer',c:'#E2D3BA',fo:214,fg:180,likes:412},
+H02:{h:'mo.studio',n:'Mos Studio',ds:'Schlicht und aufgeräumt',c:'#8C7B66',fo:88,fg:96,likes:131},
+H04:{h:'finn.flat',n:'Finns Flat',ds:'Erste eigene Wohnung, Einzug nächsten Monat',c:'#5B6B5E',fo:132,fg:150,likes:268},
+H05:{h:'elif.eck',n:'Elifs Ecke',ds:'Kleines Zimmer, große Ideen',c:'#C9B79A',fo:341,fg:210,likes:598},
+H08:{h:'luca.loft',n:'Lucas Loft',ds:'Dachgeschoss mit Schrägen, mitten im Umzug',c:'#6E5A4B',fo:57,fg:73,likes:94},
+H12:{h:'deniz.den',n:'Deniz Den',ds:'Zimmer mit Kunst und viel Farbe',c:'#A35D4E',fo:176,fg:121,likes:305},
+X1:{h:'jule.raum',c:'#B9A3C9'},X2:{h:'ben.wg',c:'#7E9AA8'},X3:{h:'mia.minimal',c:'#D4C4AE'},X4:{h:'jonas.corner',c:'#8A9A6B'},X5:{h:'nele.nook',c:'#C98F7A'},X6:{h:'sophie.space',c:'#A8B8C8'}
+};
+const ROOMS=[
+{id:'h05-schlafzimmer',p:'H05',st:0,t:'Schlafzimmer',r:4.54,lk:186,sv:41,cat:['schlaf','farbe','bewohnt'],blur:'Fotos & Fensterblick geblurrt',cap:'Die Dschungel-Tapete war ein Spontankauf. Bereue nichts.',cm:[['X1','die tapete 😍 wo ist die her?','2 Std'],['X5','das grün an der wand ist so gemütlich','5 Std'],['X3','zu viele pflanzen gibt es nicht','1 T'],['H12','das regal hab ich auch!','1 T']]},
+{id:'h01-wohnzimmer',p:'H01',st:.08,t:'Wohnzimmer',r:4.36,lk:143,sv:28,cat:['wohn','bewohnt'],blur:'Whiteboard & Bildschirme geblurrt',cap:'Arbeiten, chillen, trainieren. Alles in einem Raum.',cm:[['X2','das sofa sieht so bequem aus','1 Std'],['X4','ein rennrad im wohnzimmer ist ein statement','3 Std'],['H05','die stehlampe macht so viel aus','1 T']]},
+{id:'h12-schlafzimmer',p:'H12',t:'Schlafzimmer',r:4.43,lk:162,sv:37,cat:['schlaf','farbe','bewohnt'],cap:'Rote Wand, und ja, sie bleibt.',cm:[['X1','mutig, die rote wand. ich feier es','4 Std'],['X6','die vorhänge vor dem schrank sind eine gute idee','8 Std'],['X3','die figur auf dem regal 👀','2 T']]},
+{id:'h04-wohnzimmer',p:'H04',t:'Wohnzimmer',r:4.29,lk:74,sv:12,cat:['wohn','leer'],blur:'Fensterblick geblurrt',cap:'Leer, frisch renoviert. Ideen für die Einrichtung?',cm:[['X2','sofa an die lange wand!','6 Std'],['X3','das licht vom fenster ist top','9 Std'],['H01','zieh ein grünes sofa rein','1 T']]},
+{id:'h02-schlafzimmer',p:'H02',t:'Schlafzimmer',r:4.52,lk:131,sv:22,cat:['schlaf','bewohnt'],cap:'Grau, weiß, fertig. Mehr brauch ich nicht.',cm:[['X3','clean. genau mein ding','2 Std'],['X5','der teppich sieht so weich aus','7 Std']]},
+{id:'h08-wohnzimmer',p:'H08',t:'Wohnzimmer',r:4.26,lk:52,sv:6,cat:['wohn','dach','leer'],cap:'Umzug läuft. Chaos ist Teil des Plans.',cm:[['X4','dachschrägen sind so gemütlich wenn alles drin ist','5 Std'],['X1','zeig wenns fertig ist!','1 T']]},
+{id:'h04-kueche',p:'H04',t:'Küche',r:3.89,lk:61,sv:9,cat:['kueche','leer'],blur:'Fensterblick geblurrt',cap:'Hier kommt nächste Woche die Küche rein.',cm:[['X6','helle fronten würden super passen','3 Std'],['X2','update wenn sie drin ist!!','1 T']]},
+{id:'h08-schlafzimmer',p:'H08',t:'Schlafzimmer',r:4.29,lk:42,sv:5,cat:['schlaf','dach','leer'],cap:'Das wird mein Schlafzimmer. Noch ziemlich leer.',cm:[['X5','das dachfenster überm bett wär ein traum','6 Std']]},
+{id:'h04-bad',p:'H04',t:'Bad',r:4.01,lk:39,sv:4,cat:['kueche','leer'],cap:'Klein, aber neu.',cm:[['X3','dusche statt wanne, gute wahl','8 Std']]},
+{id:'h04-flur',p:'H04',t:'Flur',r:5.13,lk:23,sv:2,cat:['leer'],cap:'Der Flur. Mehr gibt es nicht zu sagen.',cm:[['X2','ehrlicher post 😂','2 T']]}
+];
+const CATS=[['alle','Alle'],['schlaf','Schlafzimmer'],['wohn','Wohnzimmer'],['kueche','Küche & Bad'],['dach','Dachgeschoss'],['leer','Leer & Umzug'],['farbe','Mit Farbe'],['bewohnt','Eingerichtet']];
+const byId=Object.fromEntries(ROOMS.map(r=>[r.id,r]));
+const homeRooms=p=>ROOMS.filter(r=>r.p===p);
+const initials=h=>h.replace(/[^a-z]/g,' ').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const avatar=(pid,cls='av')=>{const P=PEOPLE[pid];const dark=['#E2D3BA','#C9B79A','#D4C4AE','#B9A3C9','#A8B8C8'].includes(P.c);return `<span class="${cls}" style="background:${P.c};color:${dark?'#2B2118':'#fff'}">${initials(P.h)}</span>`};
+
+/* ===== Speicher (nur auf diesem Handy) ===== */
+const store={get(k,d){try{const v=localStorage.getItem('kiek.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('kiek.'+k,JSON.stringify(v))}catch(e){}}};
+const S={liked:new Set(store.get('liked',[])),saved:new Set(store.get('saved',[])),follow:new Set(store.get('follow',[])),mine:store.get('mine',{}),seen:new Set(store.get('seen',[])),nick:store.get('nick',''),surveyed:store.get('surveyed',false),tid:store.get('tid','')};
+if(!S.tid){S.tid='T'+Math.random().toString(36).slice(2,8).toUpperCase();store.set('tid',S.tid)}
+const persist=()=>{store.set('liked',[...S.liked]);store.set('saved',[...S.saved]);store.set('follow',[...S.follow]);store.set('mine',S.mine);store.set('seen',[...S.seen])};
+
+/* ===== Messung ===== */
+const SID=Math.random().toString(36).slice(2,8);
+function track(ev,data={}){
+  const row={tester:S.tid,nick:S.nick,session:SID,ts:new Date().toISOString(),event:ev,...data};
+  const log=store.get('log',[]);log.push(row);store.set('log',log.slice(-500));
+  if(CONFIG.endpoint){try{fetch(CONFIG.endpoint,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(row),keepalive:true}).catch(()=>{})}catch(e){}}
+}
+
+/* ===== Helfer ===== */
+const $=s=>document.querySelector(s);
+let toastT;function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2400)}
+const fmt=n=>n>=1000?(n/1000).toFixed(1).replace('.',',')+'K':String(n);
+const likeCount=r=>r.lk+(S.liked.has(r.id)?1:0);
+const saveCount=r=>r.sv+(S.saved.has(r.id)?1:0);
+const comments=r=>[...r.cm,...(S.mine[r.id]||[])];
+
+/* ===== Panorama-Slides ===== */
+const slides=[];let active=null;
+function slideHTML(r,i,list){
+  const P=PEOPLE[r.p],hr=homeRooms(r.p),pos=hr.indexOf(r)+1,cs=comments(r);
+  return `<article class="slide" data-id="${r.id}">
+  <img class="p" src="img/${r.id}.jpg" alt="${esc(r.t)} von @${P.h}" draggable="false" ${i>1?'loading="lazy"':''}>
+  <div class="shade"></div>
+  <div class="top"><img src="kiek-logo-weiss.svg" alt="kiek"><span class="fy">Für dich</span></div>
+  <div class="who"><button data-home="${r.p}" style="display:flex;align-items:center;gap:10px;text-align:left">${avatar(r.p)}<span><b>${esc(P.n)}</b><small>@${esc(P.h)}</small></span></button><button class="fol ${S.follow.has(r.p)?'on':''}" data-follow="${r.p}">${S.follow.has(r.p)?'Folgst du':'Folgen'}</button></div>
+  ${r.blur?`<div class="blur">${ico('eye')}KI: ${esc(r.blur)}</div>`:''}
+  <button class="gyro" data-gyro aria-label="Handy drehen zum Umschauen">${ico('gyro')}</button>
+  <div class="acts">
+    <button data-like class="${S.liked.has(r.id)?'on':''}">${ico('heart')}<span>${fmt(likeCount(r))}</span></button>
+    <button data-comments>${ico('comment')}<span>${cs.length}</span></button>
+    <button data-save class="${S.saved.has(r.id)?'on':''}">${ico('mark')}<span>${fmt(saveCount(r))}</span></button>
+    <button data-share>${ico('share')}<span>Teilen</span></button>
+  </div>
+  <div class="bot">
+    <div class="room"><span class="t">${esc(r.t)}</span>${hr.length>1?`<span class="chip">Zimmer ${pos} von ${hr.length}</span>`:''}<button class="chip ac" data-home="${r.p}">${hr.length>1?'Mehr aus diesem Zuhause':'Zum Profil'}</button></div>
+    <p class="cap">${esc(r.cap)}</p>
+    <div class="cms">${cs.slice(0,2).map(c=>`<div class="cm">${avatar(c[0])}<span><b>${esc(PEOPLE[c[0]].h)}</b> ${esc(c[1])}</span></div>`).join('')}</div>
+    <button class="cin" data-comments>Kommentieren…</button>
+  </div>
+  <div class="track"><i></i></div>
+  ${i===0&&list==='main'?`<div class="hint">${ico('drag')}Zum Umschauen ziehen</div>`:''}
+</article>`;
+}
+function mountRail(rail,list,name){
+  rail.innerHTML=list.map((r,i)=>slideHTML(r,i,name)).join('');
+  const out=[];
+  rail.querySelectorAll('.slide').forEach(el=>{
+    const r=byId[el.dataset.id];
+    const s={el,r,img:el.querySelector('img.p'),bar:el.querySelector('.track i'),off:0,min:0,dir:-1,idle:0,vel:0,drag:null,lookT:0,start:0,dragged:false,gyroBase:null};
+    layout(s);s.img.addEventListener('load',()=>layout(s));
+    bindDrag(s);out.push(s);
+  });
+  const io=new IntersectionObserver(es=>es.forEach(e=>{const s=out.find(x=>x.el===e.target);if(e.isIntersecting&&e.intersectionRatio>.6)activate(s)}),{root:rail,threshold:[.6]});
+  out.forEach(s=>io.observe(s.el));
+  return {slides:out,io};
+}
+function layout(s){
+  const H=s.el.clientHeight,W=s.el.clientWidth;if(!H)return;
+  const iw=Math.round(H*s.r.r);s.img.style.width=iw+'px';s.min=Math.min(0,W-iw);
+  if(!s.placed){s.off=s.min*(s.r.st??0.25);s.placed=true}
+  s.off=Math.max(s.min,Math.min(0,s.off));paint(s);
+  const f=W/iw;s.bar.style.width=(f*100)+'%';
+}
+function paint(s){s.img.style.transform=`translate3d(${s.off}px,0,0)`;if(s.min<0){const f=s.el.clientWidth/(s.el.clientWidth-s.min);s.bar.style.left=((s.off/s.min)*(1-f)*100)+'%'}}
+function activate(s){
+  if(active===s)return;
+  if(active)finishView(active);
+  active=s;s.start=performance.now();s.dragged=false;s.idle=performance.now()-2000;
+  S.seen.add(s.r.id);persist();
+  if(!S.surveyed&&S.seen.size>=CONFIG.surveyAfter&&!$('#survey').classList.contains('on'))setTimeout(openSurvey,1500);
+}
+function finishView(s){
+  const ms=Math.round(performance.now()-s.start);if(ms<400)return;
+  track('zimmer_angeschaut',{zimmer:s.r.id,sekunden:Math.round(ms/100)/10,gedreht:s.dragged,geliked:S.liked.has(s.r.id),gemerkt:S.saved.has(s.r.id)});
+}
+function bindDrag(s){
+  const el=s.el;
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;s.drag={x:e.clientX,y:e.clientY,o:s.off,mode:null,lx:e.clientX,lt:performance.now()};s.vel=0});
+  el.addEventListener('pointermove',e=>{
+    const d=s.drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+    if(!d.mode){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){d.mode='h';try{el.setPointerCapture(e.pointerId)}catch(_){} }else if(Math.abs(dy)>10){d.mode='v'}}
+    if(d.mode==='h'){
+      e.preventDefault();const now=performance.now();s.vel=(e.clientX-d.lx)/Math.max(1,now-d.lt)*16;d.lx=e.clientX;d.lt=now;
+      s.off=Math.max(s.min,Math.min(0,d.o+dx));paint(s);look(s);
+      if(!s.dragged){s.dragged=true;track('gedreht',{zimmer:s.r.id,art:'finger'});hideHint()}
+    }
+  });
+  const end=()=>{if(s.drag&&s.drag.mode==='h')s.idle=performance.now();s.drag=null};
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>{s.drag=null});
+  el.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;toggleLike(s.r.id,el.querySelector('[data-like]'),true)});
+}
+function look(s){s.idle=performance.now();s.el.classList.add('look');clearTimeout(s.lookT);s.lookT=setTimeout(()=>s.el.classList.remove('look'),1100)}
+function hideHint(){document.querySelectorAll('.hint').forEach(h=>h.classList.add('off'))}
+
+/* Auto-Schwenk + Schwung */
+let last=performance.now();
+function tick(now){
+  const dt=Math.min(64,now-last);last=now;const s=active;
+  if(s&&!s.drag&&s.min<0){
+    if(Math.abs(s.vel)>.2){s.off=Math.max(s.min,Math.min(0,s.off+s.vel));s.vel*=.92;paint(s)}
+    else if(!gyro.on&&now-s.idle>2600&&!reduced){
+      s.off+=s.dir*dt*0.028;if(s.off<=s.min){s.off=s.min;s.dir=1}if(s.off>=0){s.off=0;s.dir=-1}paint(s)}
+  }
+  requestAnimationFrame(tick);
+}
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+requestAnimationFrame(tick);
+
+/* Gyroskop */
+const gyro={on:false,last:null};
+function onOrient(e){
+  const s=active;if(!s||e.alpha==null)return;
+  if(gyro.last==null){gyro.last=e.alpha;return}
+  let d=e.alpha-gyro.last;if(d>180)d-=360;if(d<-180)d+=360;gyro.last=e.alpha;
+  const iw=s.el.clientWidth-s.min,ppd=iw/240;
+  s.off=Math.max(s.min,Math.min(0,s.off+d*ppd));paint(s);
+  if(Math.abs(d)>.3){look(s);if(!s.dragged){s.dragged=true;track('gedreht',{zimmer:s.r.id,art:'handy'})}}
+}
+async function toggleGyro(){
+  if(gyro.on){gyro.on=false;window.removeEventListener('deviceorientation',onOrient);setGyroBtns();return}
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const p=await DeviceOrientationEvent.requestPermission();if(p!=='granted')throw 0}
+    if(typeof DeviceOrientationEvent==='undefined')throw 0;
+    gyro.on=true;gyro.last=null;window.addEventListener('deviceorientation',onOrient);setGyroBtns();toast('Dreh dich mit dem Handy im Kreis');track('gyro_an');
+  }catch(e){toast('Handy drehen geht hier nicht. Zieh mit dem Finger.')}
+}
+function setGyroBtns(){document.querySelectorAll('[data-gyro]').forEach(b=>b.classList.toggle('on',gyro.on))}
+
+/* Aktionen */
+function toggleLike(id,btn,fromDouble){
+  if(fromDouble&&S.liked.has(id))return;
+  S.liked.has(id)?S.liked.delete(id):S.liked.add(id);persist();
+  track(S.liked.has(id)?'like':'like_weg',{zimmer:id});
+  document.querySelectorAll(`.slide[data-id="${id}"] [data-like]`).forEach(b=>{b.classList.toggle('on',S.liked.has(id));b.querySelector('span').textContent=fmt(likeCount(byId[id]));b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')});
+}
+function toggleSave(id){
+  S.saved.has(id)?S.saved.delete(id):S.saved.add(id);persist();
+  track(S.saved.has(id)?'gemerkt':'gemerkt_weg',{zimmer:id});
+  document.querySelectorAll(`.slide[data-id="${id}"] [data-save]`).forEach(b=>{b.classList.toggle('on',S.saved.has(id));b.querySelector('span').textContent=fmt(saveCount(byId[id]));b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')});
+  document.querySelectorAll(`.tile [data-bm="${id}"]`).forEach(b=>b.classList.toggle('on',S.saved.has(id)));
+  toast(S.saved.has(id)?'In deiner Merkliste':'Aus der Merkliste entfernt');
+}
+function toggleFollow(p){
+  S.follow.has(p)?S.follow.delete(p):S.follow.add(p);persist();track(S.follow.has(p)?'folgen':'entfolgen',{profil:p});
+  document.querySelectorAll(`[data-follow="${p}"]`).forEach(b=>{b.classList.toggle('on',S.follow.has(p));b.textContent=S.follow.has(p)?'Folgst du':'Folgen'});
+  if(stack.includes('home'))renderHome(curHome);
+}
+
+/* Kommentare */
+let cRoom=null;
+function openComments(id){
+  cRoom=id;const r=byId[id],cs=comments(r);
+  $('#ctitle').textContent=cs.length+' Kommentare';
+  $('#clist').innerHTML=cs.map(c=>`<div class="lc">${avatar(c[0])}<div><b>${esc(PEOPLE[c[0]].h)}</b><small>${esc(c[2]||'jetzt')}</small><p>${esc(c[1])}</p></div></div>`).join('');
+  $('#csheet').classList.add('on');track('kommentare_offen',{zimmer:id});
+}
+PEOPLE.ME={h:'du',c:'#E2D3BA'};
+$('#cform').addEventListener('submit',e=>{
+  e.preventDefault();const v=$('#cinput').value.trim();if(!v||!cRoom)return;
+  PEOPLE.ME.h=S.nick?S.nick.toLowerCase().replace(/[^a-z0-9._]/g,'')||'du':'du';
+  (S.mine[cRoom]=S.mine[cRoom]||[]).push(['ME',v,'jetzt']);persist();$('#cinput').value='';
+  track('kommentar',{zimmer:cRoom,laenge:v.length});openComments(cRoom);
+  document.querySelectorAll(`.slide[data-id="${cRoom}"] [data-comments] span`).forEach(s=>s.textContent=comments(byId[cRoom]).length);
+});
+
+/* Tabs & Navigation */
+let tab='feed';const stack=[];
+function setTab(t){
+  if(t==='upload'){renderUpload()}
+  tab=t;document.querySelectorAll('#app>.screen').forEach(s=>s.classList.toggle('on',s.id===t));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t&&t!=='upload'));
+  if(t!=='feed'&&active&&mainSlides.includes(active)){finishView(active);active=null}
+  if(t==='feed'){const s=mainSlides.find(x=>Math.abs(x.el.offsetTop-$('#rail').scrollTop)<5);if(s){active=null;activate(s)}}
+  if(t==='explore')renderExplore();if(t==='saved')renderSaved();if(t==='me')renderMe();
+  track('tab',{tab:t});
+}
+let curHome=null,vr=null;
+function openHome(p){curHome=p;renderHome(p);$('#home').classList.add('on');stack.push('home');track('zuhause_offen',{profil:p})}
+function renderHome(p){
+  const P=PEOPLE[p],hr=homeRooms(p);
+  $('#homein').innerHTML=`<div class="bar"><span></span><button class="round" data-share-home aria-label="Teilen">${ico('share')}</button></div>
+  <div class="ph">${avatar(p)}<h2>${esc(P.n)}</h2><div class="hd">@${esc(P.h)}</div><p class="ds">${esc(P.ds)}</p>
+  <button class="btn sm ${S.follow.has(p)?'ghost':''}" data-follow="${p}">${S.follow.has(p)?'Folgst du':'Folgen'}</button></div>
+  <div class="stats"><div><b>${hr.length}</b><span>Zimmer</span></div><div><b>${fmt(P.likes)}</b><span>Likes</span></div><div><b>${fmt(P.fo+(S.follow.has(p)?1:0))}</b><span>Follower</span></div><div><b>${P.fg}</b><span>Folgt</span></div></div>
+  <div class="ptabs"><button class="on">Zuhause</button></div>
+  <div class="grid">${hr.map(r=>tile(r,'home:'+p)).join('')}</div>`;
+}
+function tile(r,ctx){
+  const P=PEOPLE[r.p];
+  return `<div class="tile"><button style="position:absolute;inset:0" data-open="${r.id}" data-ctx="${ctx}" aria-label="${esc(r.t)} öffnen"><img src="thumb/${r.id}.jpg" alt="" loading="lazy"><span class="g"></span><span class="l"><b>${esc(r.t)}</b><small>@${esc(P.h)}</small></span></button><button class="bm ${S.saved.has(r.id)?'on':''}" data-bm="${r.id}" aria-label="Merken">${ico('mark')}</button></div>`;
+}
+function openViewer(list,startId){
+  if(active)finishView(active);active=null;
+  if(vr){vr.io.disconnect()}
+  vr=mountRail($('#vrail'),list,'viewer');
+  $('#viewer').classList.add('on');stack.push('viewer');
+  const i=list.findIndex(r=>r.id===startId);
+  requestAnimationFrame(()=>{vr.slides.forEach(layout);$('#vrail').scrollTop=i*$('#vrail').clientHeight;activate(vr.slides[i])});
+}
+function goBack(){
+  const top=stack.pop();if(!top)return;
+  if(top==='viewer'){if(active)finishView(active);active=null;$('#viewer').classList.remove('on');if(vr){vr.io.disconnect();vr=null}$('#vrail').innerHTML='';if(!stack.length&&tab==='feed'){const s=mainSlides.find(x=>Math.abs(x.el.offsetTop-$('#rail').scrollTop)<5);if(s)activate(s)}}
+  if(top==='home'){$('#home').classList.remove('on');if(tab==='me')renderMe();if(tab==='saved')renderSaved()}
+}
+
+/* Entdecken */
+let cat='alle';
+function renderExplore(){
+  $('#cats').innerHTML=CATS.map(([k,l])=>`<button data-cat="${k}" class="${k===cat?'on':''}">${l}</button>`).join('');
+  const list=ROOMS.filter(r=>cat==='alle'||r.cat.includes(cat));
+  $('#exgrid').innerHTML=list.map(r=>tile(r,'cat:'+cat)).join('');
+}
+/* Merkliste */
+function renderSaved(){
+  const list=ROOMS.filter(r=>S.saved.has(r.id));
+  $('#svgrid').innerHTML=list.length?`<div class="grid">${list.map(r=>tile(r,'saved')).join('')}</div>`:`<div class="empty">${ico('mark')}<b>Noch nichts gemerkt</b><p>Tipp im Feed auf das Lesezeichen. Hier sammelst du Ideen fürs eigene Zimmer.</p><button class="btn ghost" data-tab-go="feed">Zum Feed</button></div>`;
+}
+/* Eigenes Profil */
+let meTab='mine';
+function renderMe(){
+  const nick=S.nick||'Du',liked=ROOMS.filter(r=>S.liked.has(r.id));
+  $('#me').innerHTML=`<div class="ph"><span class="av" style="background:#E2D3BA;color:#2B2118">${esc(nick.slice(0,2).toUpperCase())}</span><h2>${esc(nick)}</h2><div class="hd">Dein Zuhause</div></div>
+  <div class="stats"><div><b>0</b><span>Zimmer</span></div><div><b>${S.saved.size}</b><span>Gemerkt</span></div><div><b>0</b><span>Follower</span></div><div><b>${S.follow.size}</b><span>Folgt</span></div></div>
+  <div class="ptabs"><button data-me="mine" class="${meTab==='mine'?'on':''}">Meine Zimmer</button><button data-me="liked" class="${meTab==='liked'?'on':''}">Gelikt</button></div>
+  ${meTab==='mine'?`<div class="empty">${ico('home')}<b>Dein Zuhause ist noch leer</b><p>Zeig dein erstes Zimmer. Private Sachen blurrt die KI vorher automatisch.</p><button class="btn" data-add-first>Erstes Zimmer hinzufügen</button></div>`
+  :(liked.length?`<div class="grid">${liked.map(r=>tile(r,'liked')).join('')}</div>`:`<div class="empty">${ico('heart')}<b>Noch nichts gelikt</b><p>Doppeltipp auf ein Zimmer oder tipp aufs Herz.</p></div>`)}
+  <p class="note">Nur du siehst, was du gelikt hast. Tester-ID ${esc(S.tid)}</p>`;
+}
+/* Upload-Demo */
+let up={step:1,fx:{win:true},type:''};
+function renderUpload(){
+  const u=$('#upload');
+  if(up.step===1){u.innerHTML=`<h1>Zimmer zeigen</h1><p class="sub">So läuft's in der echten App. Hier ist es nur eine Demo, es wird nichts hochgeladen.</p>
+    <div class="step"><h3>1. Panorama aufnehmen</h3><p>Stell dich mit dem Rücken an eine Wand, nah an eine Ecke. Dann im Panorama-Modus langsam einmal durchs Zimmer drehen.</p><button class="btn" data-up="scan" style="width:100%">Beispiel-Zimmer nehmen</button></div>
+    <div class="step"><h3>2. KI-Check</h3><p>Fotos, Fensterblicke, Bildschirme und Papiere werden erkannt und verschwommen. Du entscheidest bei jedem Fund.</p></div>
+    <div class="step"><h3>3. Posten</h3><p>Zimmertyp wählen, fertig. Standortdaten im Foto werden immer entfernt.</p></div>`;track('upload_demo_start')}
+  if(up.step===2){u.innerHTML=`<h1>KI-Check läuft</h1><p class="sub">Wir suchen nach privaten Sachen…</p><div class="prev"><div class="in"><img src="img/demo-kueche-original.jpg" alt="Beispiel-Küche"><span class="scan"></span></div></div>`;setTimeout(()=>{if(up.step===2){up.step=3;renderUpload()}},2200)}
+  if(up.step===3){u.innerHTML=`<h1>1 Fund</h1><p class="sub">Wisch über das Bild, um alles zu sehen.</p>
+    <div class="prev"><div class="in"><img src="img/demo-kueche-original.jpg" alt="Beispiel-Küche"><span class="fnd ${up.fx.win?'':'off'}" style="left:0;top:0;width:28.3%;height:65%"></span></div></div>
+    <div class="row"><div><b>Blick aus dem Fenster</b><small>Zeigt die Straße. Darüber könnte man deinen Wohnort finden.</small></div><button class="sw ${up.fx.win?'on':''}" data-fx="win" role="switch" aria-checked="${up.fx.win}" aria-label="Fensterblick verschwimmen"></button></div>
+    <div class="row"><div><b>Standortdaten im Foto</b><small>Werden immer entfernt</small></div><span class="chip ac">Entfernt</span></div>
+    <p class="q" style="margin-top:18px">Was für ein Zimmer ist das?</p>
+    <div class="types">${['Küche','Schlafzimmer','Wohnzimmer','WG-Zimmer','Bad','Flur'].map(t=>`<button class="chip ${up.type===t?'ac':''}" style="background:${up.type===t?'':'var(--mu)'}" data-type="${t}">${t}</button>`).join('')}</div>
+    <p id="uperr" style="color:#F09595;font-size:13px;min-height:18px;margin:0 0 8px"></p>
+    <button class="btn" data-up="post" style="width:100%">Posten</button>`}
+}
+
+/* Umfrage */
+let sv={a:0,b:''};
+function openSurvey(){if(S.surveyed)return;$('#s1').innerHTML=[1,2,3,4,5].map(n=>`<button data-s1="${n}" class="${sv.a===n?'on':''}">${n}</button>`).join('');$('#survey').classList.add('on');track('umfrage_offen')}
+$('#s2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sv.b=b.textContent;[...$('#s2').children].forEach(x=>x.classList.toggle('on',x===b));$('#serr').textContent=''});
+$('#s1').addEventListener('click',e=>{const b=e.target.closest('[data-s1]');if(!b)return;sv.a=+b.dataset.s1;[...$('#s1').children].forEach(x=>x.classList.toggle('on',x===b));$('#serr').textContent=''});
+$('#ssend').addEventListener('click',()=>{
+  if(!sv.a||!sv.b){$('#serr').textContent='Bitte die ersten zwei Fragen beantworten.';return}
+  track('umfrage',{bewertung:sv.a,eigenes_zimmer:sv.b,feedback:$('#s3').value.trim()});
+  S.surveyed=true;store.set('surveyed',true);$('#survey').classList.remove('on');toast('Danke dir! Das hilft richtig.');
+});
+
+/* Klicks */
+document.getElementById('app').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const sl=b.closest('.slide'),id=sl&&sl.dataset.id;
+  if(b.dataset.tab){setTab(b.dataset.tab);return}
+  if(b.dataset.tabGo){setTab(b.dataset.tabGo);return}
+  if(b.hasAttribute('data-back')){goBack();return}
+  if(b.hasAttribute('data-close')){b.closest('.sheet').classList.remove('on');if(b.closest('#survey')){S.surveyed=true;store.set('surveyed',true);track('umfrage_weggeklickt')}return}
+  if(b.hasAttribute('data-like')){toggleLike(id,b);return}
+  if(b.hasAttribute('data-save')){toggleSave(id);return}
+  if(b.hasAttribute('data-comments')){openComments(id);return}
+  if(b.hasAttribute('data-share')||b.hasAttribute('data-share-home')){track('teilen',{zimmer:id||curHome});toast('Teilen kommt in der echten App');return}
+  if(b.hasAttribute('data-gyro')){toggleGyro();return}
+  if(b.dataset.follow){toggleFollow(b.dataset.follow);return}
+  if(b.dataset.home){if(stack.includes('viewer'))goBack();if(curHome===b.dataset.home&&stack.includes('home'))return;openHome(b.dataset.home);return}
+  if(b.dataset.bm){toggleSave(b.dataset.bm);if(tab==='saved'&&!stack.length)renderSaved();return}
+  if(b.dataset.open){const c=b.dataset.ctx;let list=ROOMS;
+    if(c.startsWith('home:'))list=homeRooms(c.slice(5));else if(c.startsWith('cat:')){const k=c.slice(4);list=ROOMS.filter(r=>k==='alle'||r.cat.includes(k))}else if(c==='saved')list=ROOMS.filter(r=>S.saved.has(r.id));else if(c==='liked')list=ROOMS.filter(r=>S.liked.has(r.id));
+    openViewer(list,b.dataset.open);return}
+  if(b.dataset.cat){cat=b.dataset.cat;renderExplore();track('kategorie',{kategorie:cat});return}
+  if(b.dataset.me){meTab=b.dataset.me;renderMe();return}
+  if(b.hasAttribute('data-add-first')){track('erstes_zimmer_klick');setTab('upload');return}
+  if(b.dataset.up==='scan'){up={step:2,fx:{win:true},type:''};renderUpload();return}
+  if(b.dataset.fx){up.fx[b.dataset.fx]=!up.fx[b.dataset.fx];track('blur_umgeschaltet',{an:up.fx[b.dataset.fx]});renderUpload();return}
+  if(b.dataset.type){up.type=b.dataset.type;renderUpload();return}
+  if(b.dataset.up==='post'){if(!up.type){$('#uperr').textContent='Wähl noch einen Zimmertyp.';return}track('upload_demo_fertig',{blur_an:up.fx.win,typ:up.type});up={step:1,fx:{win:true},type:''};toast('Das war die Demo. In der echten App wär dein Zimmer jetzt online.');setTab('feed');return}
+});
+document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh){sh.classList.remove('on');if(sh.id==='survey'){S.surveyed=true;store.set('surveyed',true);track('umfrage_weggeklickt')}}}));
+document.addEventListener('keydown',e=>{
+  const rail=stack.includes('viewer')?$('#vrail'):(tab==='feed'?$('#rail'):null);if(!rail||document.activeElement.tagName==='INPUT')return;
+  if(e.key==='ArrowDown')rail.scrollBy({top:rail.clientHeight,behavior:'smooth'});
+  if(e.key==='ArrowUp')rail.scrollBy({top:-rail.clientHeight,behavior:'smooth'});
+  if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&active){active.off=Math.max(active.min,Math.min(0,active.off+(e.key==='ArrowLeft'?120:-120)));paint(active);look(active);active.idle=performance.now()}
+  if(e.key==='Escape')goBack();
+});
+
+/* Icons in feste Buttons */
+const tabIc={feed:'feed',explore:'explore',upload:'plus',saved:'mark',me:'user'};
+document.querySelectorAll('#tabs button').forEach(b=>b.innerHTML=ico(tabIc[b.dataset.tab]));
+document.querySelectorAll('[data-back]').forEach(b=>b.innerHTML=ico('back'));
+document.querySelectorAll('[data-close]').forEach(b=>b.innerHTML=ico('x'));
+document.querySelector('.send').innerHTML=ico('send');
+$('#tips').innerHTML=[['swipe','Hoch wischen','Nächstes Zimmer'],['drag','Ziehen oder Handy drehen','Umschauen im Raum'],['mark','Herz und Lesezeichen','Liken und Ideen merken']].map(t=>`<li><span class="ic">${ico(t[0])}</span><span><b>${t[1]}</b><span>${t[2]}</span></span></li>`).join('');
+
+/* Start */
+const mainSlides=mountRail($('#rail'),ROOMS,'main').slides;
+window.addEventListener('resize',()=>{mainSlides.forEach(layout);if(vr)vr.slides.forEach(layout)});
+if(!store.get('started',false)){$('#start').classList.add('on')}else{track('session_start',{wieder:true});setTimeout(hideHint,6000)}
+$('#nick').value=S.nick;
+$('#go').addEventListener('click',()=>{S.nick=$('#nick').value.trim();store.set('nick',S.nick);store.set('started',true);$('#start').classList.remove('on');track('session_start',{neu:true});mainSlides.forEach(layout);setTimeout(hideHint,6000)});
+}
+</script>
+</body>
+</html>
