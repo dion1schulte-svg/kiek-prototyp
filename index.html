@@ -221,6 +221,13 @@ label.lb{font-size:13px;color:var(--im);display:block;margin-bottom:6px}
 .endsl .bt{display:flex;flex-direction:column;gap:10px;width:100%;max-width:280px}
 .scan-eye{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:90px}
 @media(prefers-reduced-motion:reduce){.klogo .eye,.ld .eye{animation:none!important;transition:none!important}}
+
+/* Aufgeräumter Bildschirm (zwei Finger) */
+.slide .top,.slide .who,.slide .blur,.slide .acts,.slide .bot,.slide .track,.slide .gyro,.slide .shade{transition:opacity .25s}
+#app.clean .slide .top,#app.clean .slide .who,#app.clean .slide .blur,#app.clean .slide .acts,#app.clean .slide .bot,#app.clean .slide .track,#app.clean .slide .gyro,#app.clean .slide .hint{opacity:0!important;pointer-events:none}
+#app.clean .slide .shade{opacity:.25}
+#tabs{transition:opacity .25s,transform .25s}
+#app.clean #tabs{opacity:0;pointer-events:none;transform:translate(-50%,20px)}
 </style>
 </head>
 <body>
@@ -461,10 +468,20 @@ function finishView(s){
   const ms=Math.round(performance.now()-s.start);if(ms<400)return;
   track('zimmer_angeschaut',{zimmer:s.r.id,sekunden:Math.round(ms/100)/10,gedreht:s.dragged,geliked:S.liked.has(s.r.id),gemerkt:S.saved.has(s.r.id)});
 }
+/* Zwei Finger: auseinander = aufräumen, zusammen = zurückholen */
+function setClean(on,how){const a=$('#app');if(a.classList.contains('clean')===on)return;a.classList.toggle('clean',on);track(on?'aufgeraeumt':'ui_zurueck',{art:how});
+  if(on&&!store.get('cleanTip',false)){store.set('cleanTip',true);toast('Tippen holt alles zurück')}}
 function bindDrag(s){
-  const el=s.el;
-  el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;s.drag={x:e.clientX,y:e.clientY,o:s.off,mode:null,lx:e.clientX,ly:e.clientY,lt:performance.now(),vy:0,t0:performance.now()};s.vel=0;cancelAnimationFrame(s.ctl.raf)});
+  const el=s.el,pts=new Map();let pinch=null;
+  const pdist=()=>{const v=[...pts.values()];return Math.hypot(v[0].x-v[1].x,v[0].y-v[1].y)};
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pts.size===2){/* zweiter Finger: Wischen abbrechen, Pinch starten */
+      const d=s.drag;if(d&&d.mode==='v')s.ctl.go(s.ctl.i);s.drag=null;pinch={d0:pdist(),done:false};return}
+    if(pts.size>2)return;s.drag={x:e.clientX,y:e.clientY,o:s.off,mode:null,lx:e.clientX,ly:e.clientY,lt:performance.now(),vy:0,t0:performance.now()};s.vel=0;cancelAnimationFrame(s.ctl.raf)});
   el.addEventListener('pointermove',e=>{
+    if(pts.has(e.pointerId))pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch){if(pts.size===2&&!pinch.done){const r=pdist()/Math.max(1,pinch.d0);
+      if(r>1.18){setClean(true,'finger');pinch.done=true}else if(r<.85){setClean(false,'finger');pinch.done=true}}return}
     const d=s.drag;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y,ax=Math.abs(dx),ay=Math.abs(dy);
     if(!d.mode&&Math.hypot(dx,dy)>12){
       /* Seitlich gewinnt, solange der Wisch nicht klar senkrecht ist (steiler als ca. 55 Grad) */
@@ -482,16 +499,19 @@ function bindDrag(s){
     }
   });
   const end=e=>{
+    pts.delete(e&&e.pointerId);if(pinch){if(pts.size===0)pinch=null;s.drag=null;return}
     const d=s.drag;s.drag=null;if(!d)return;
     if(d.mode==='h'){s.idle=performance.now();return}
     if(d.mode==='v'){
       const dy=d.ly-d.y,h=el.clientHeight,fast=Math.abs(d.vy)>.45;
       let i=s.ctl.i;if(dy<-h*.18||(fast&&d.vy<0&&dy<-30))i++;else if(dy>h*.18||(fast&&d.vy>0&&dy>30))i--;
       s.ctl.go(i);return}
+    /* Tippen im aufgeräumten Modus holt alles zurück */
+    if($('#app').classList.contains('clean')){setClean(false,'tippen');return}
     /* Tippen: Doppeltipp = Like */
     if(e&&e.type==='pointerup'&&!s.end){const now=performance.now();if(now-s.lastTap<320){toggleLike(s.r.id,el.querySelector('[data-like]'),true);s.lastTap=0}else s.lastTap=now}
   };
-  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>{const d=s.drag;if(d&&d.mode==='v'){s.drag=null;s.ctl.go(s.ctl.i)}else s.drag=null});
+  el.addEventListener('pointerup',end);el.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);if(pts.size===0)pinch=null;const d=s.drag;if(d&&d.mode==='v'){s.drag=null;s.ctl.go(s.ctl.i)}else s.drag=null});
 }
 function look(s){s.idle=performance.now();s.el.classList.add('look');clearTimeout(s.lookT);s.lookT=setTimeout(()=>s.el.classList.remove('look'),1100)}
 function hideHint(){document.querySelectorAll('.hint').forEach(h=>h.classList.add('off'))}
@@ -570,6 +590,7 @@ $('#cform').addEventListener('submit',e=>{
 /* Tabs & Navigation */
 let tab='feed';const stack=[];
 function setTab(t){
+  setClean(false,'tab');
   if(t==='upload'){renderUpload()}
   tab=t;document.querySelectorAll('#app>.screen').forEach(s=>s.classList.toggle('on',s.id===t));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t&&t!=='upload'));
@@ -689,7 +710,8 @@ document.getElementById('app').addEventListener('click',e=>{
   if(b.dataset.up==='post'){if(!up.type){$('#uperr').textContent='Wähl noch einen Zimmertyp.';return}track('upload_demo_fertig',{blur_an:up.fx.win,typ:up.type});up={step:1,fx:{win:true},type:''};toast('Das war die Demo. In der echten App wär dein Zimmer jetzt online.');setTab('feed');return}
 });
 document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh){sh.classList.remove('on');if(sh.id==='survey'){S.surveyed=true;store.set('surveyed',true);track('umfrage_weggeklickt')}}}));
-document.addEventListener('keydown',e=>{
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('keydown',e=>{if((e.key==='c'||e.key==='C')&&document.activeElement.tagName!=='INPUT'){setClean(!$('#app').classList.contains('clean'),'taste');return}
   const rail=stack.includes('viewer')?$('#vrail'):(tab==='feed'?$('#rail'):null);if(!rail||document.activeElement.tagName==='INPUT')return;
   const ctl=stack.includes('viewer')?(vr&&vr.ctl):mainCtl;
   if(e.key==='ArrowDown'&&ctl)ctl.go(ctl.i+1);
